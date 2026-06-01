@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - mkazm API</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">mkazm</a>
+      <div class="nav-links">
+        <a href="/" class="nav-link">Home</a>
+        <span id="userEmail" class="nav-email"></span>
+        <button id="logoutBtn" class="btn btn-outline btn-sm">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="dashboard">
+    <div class="container">
+      <div class="auth-section" id="authSection">
+        <div class="auth-card" id="signupCard">
+          <h2>Get Started</h2>
+          <p class="auth-subtitle">Create your free account</p>
+          <form id="signupForm">
+            <input type="text" id="signupName" placeholder="Full name" required>
+            <input type="email" id="signupEmail" placeholder="Email address" required>
+            <input type="password" id="signupPassword" placeholder="Password" required minlength="6">
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          </form>
+          <p class="auth-switch">Already have an account? <a href="#" id="showLogin">Log in</a></p>
+        </div>
+
+        <div class="auth-card" id="loginCard" style="display:none">
+          <h2>Welcome Back</h2>
+          <p class="auth-subtitle">Log in to your account</p>
+          <form id="loginForm">
+            <input type="email" id="loginEmail" placeholder="Email address" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit" class="btn btn-primary btn-block">Log In</button>
+          </form>
+          <p class="auth-switch">Don't have an account? <a href="#" id="showSignup">Sign up</a></p>
+        </div>
+      </div>
+
+      <div class="dashboard-content" id="dashboardContent" style="display:none">
+        <div class="dashboard-header">
+          <h2>Dashboard</h2>
+          <p>Welcome, <span id="userName"></span></p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="statTier">free</div>
+            <div class="stat-label">Current Plan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statRequests">0</div>
+            <div class="stat-label">Requests Today</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statTokens">0</div>
+            <div class="stat-label">Tokens Used</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="statLimit">100</div>
+            <div class="stat-label">Daily Limit</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>API Keys</h3>
+          <div class="api-key-controls">
+            <form id="createKeyForm" class="inline-form">
+              <input type="text" id="keyName" placeholder="Key name (e.g. production)" required>
+              <button type="submit" class="btn btn-primary">Create Key</button>
+            </form>
+          </div>
+          <div id="keyList" class="key-list"></div>
+        </div>
+
+        <div class="section">
+          <h3>Test the API</h3>
+          <div class="test-api">
+            <form id="testApiForm">
+              <select id="apiEndpoint">
+                <option value="/generate/text">Text Generation</option>
+                <option value="/generate/image">Image Generation</option>
+              </select>
+              <input type="text" id="apiPrompt" placeholder="Enter a prompt..." required>
+              <button type="submit" class="btn btn-primary">Send Request</button>
+            </form>
+            <div id="apiResult" class="api-result"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Subscription</h3>
+          <div class="sub-actions">
+            <button id="upgradeBtn" class="btn btn-primary">Upgrade Plan</button>
+            <button id="manageBillingBtn" class="btn btn-outline">Manage Billing</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
