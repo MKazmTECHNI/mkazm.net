@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mkazm</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="rain"></div>
+
+    <div class="vine vine-left"></div>
+    <div class="vine vine-right"></div>
+
+    <nav>
+      <div class="nav-inner">
+        <a class="nav-brand" href="/">mkazm</a>
+        <div class="nav-links">
+          <a href="https://technigram.mkazm.net" target="_blank">technigram</a>
+          <a href="https://notewall.mkazm.net" target="_blank">notewall</a>
+          <a href="https://iou.mkazm.net" target="_blank">iou</a>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <div class="avatar-section">
+        <div class="avatar-glow"></div>
+        <div class="avatar-ring">
+          <img
+            src="img/profile.png"
+            alt="mkazm"
+            class="avatar-img"
+            onerror="
+              this.style.display = 'none';
+              document.getElementById('avatar-fallback').style.display = 'flex';
+            "
+          />
+          <div id="avatar-fallback" class="avatar-fallback">
+            <svg viewBox="0 0 100 100" fill="none">
+              <circle
+                cx="50"
+                cy="36"
+                r="16"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M16 82c0-18.8 15.2-34 34-34s34 15.2 34 34"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="bio">
+        <h1>mkazm</h1>
+        <p class="bio-line">
+          student &middot; self-taught dev &middot; perpetual learner
+        </p>
+        <div class="interests">
+          <span class="tag">physics</span>
+          <span class="tag">compsci</span>
+          <span class="tag">literature</span>
+          <span class="tag">philosophy</span>
+          <span class="tag">robotics</span>
+          <span class="tag">music</span>
+          <span class="tag">anime</span>
+        </div>
+      </div>
+
+      <div class="links">
+        <a href="https://github.com/mkazmtech" target="_blank" class="link-btn"
+          >github</a
+        >
+        <a
+          href="https://open.spotify.com/user/"
+          target="_blank"
+          class="link-btn"
+          >spotify</a
+        >
+      </div>
+
+      <div class="accordion">
+        <div class="acc-item open">
+          <button class="acc-head">
+            <span>about</span>
+            <svg
+              class="acc-chev"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="acc-body">
+            <p>
+              Jack of all trades, master of some. Mainly into compsci and
+              physics, but equally drawn to literature, philosophy of being
+              human, and the stories we tell ourselves. Also tinker with
+              beginner robotics when the soldering iron calls.
+            </p>
+            <p>
+              I believe learning should be messy — jump between fields, connect
+              dots that don't seem to connect, and build things just because
+              they're cool.
+            </p>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <button class="acc-head">
+            <span>projects</span>
+            <svg
+              class="acc-chev"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="acc-body">
+            <a
+              href="https://technigram.mkazm.net"
+              target="_blank"
+              class="p-card"
+            >
+              <span class="p-icon">📸</span>
+              <span class="p-name">technigram</span>
+              <span class="p-desc">image gallery &amp; sharing</span>
+              <span class="p-arrow"
+                ><svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 17L17 7M17 7H7M17 7v10" /></svg
+              ></span>
+            </a>
+            <a href="https://notewall.mkazm.net" target="_blank" class="p-card">
+              <span class="p-icon">📝</span>
+              <span class="p-name">notewall</span>
+              <span class="p-desc">sticky notes wall</span>
+              <span class="p-arrow"
+                ><svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 17L17 7M17 7H7M17 7v10" /></svg
+              ></span>
+            </a>
+            <a href="https://iou.mkazm.net" target="_blank" class="p-card">
+              <span class="p-icon">💰</span>
+              <span class="p-name">iou</span>
+              <span class="p-desc">track debts &amp; IOUs</span>
+              <span class="p-arrow"
+                ><svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M7 17L17 7M17 7H7M17 7v10" /></svg
+              ></span>
+            </a>
+            <div class="p-card dim">
+              <span class="p-icon">✨</span>
+              <span class="p-name">something new</span>
+              <span class="p-desc">cooking...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <button class="acc-head">
+            <span>now playing</span>
+            <svg
+              class="acc-chev"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="acc-body">
+            <div class="spotify-card">
+              <div class="spotify-left">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#1ed760">
+                  <path
+                    d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
+                  />
+                </svg>
+                <div class="spotify-info">
+                <span class="spotify-title">Not Playing</span>
+                <span class="spotify-artist">- Artist</span>
+                </div>
+              </div>
+              <span class="spotify-status">idle</span>
+            </div>
+            <p class="spotify-hint">
+              connect spotify to show what i'm listening to
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>mkazm</span>
+        <span class="footer-quote" id="footer-quote"></span>
+        <a href="https://github.com/mkazmtech" target="_blank">github</a>
+      </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>
