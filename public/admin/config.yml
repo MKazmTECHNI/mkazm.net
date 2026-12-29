@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# The quote editor at /admin. It has no server: it runs in your browser and
+# saves by committing content/quotes.json to GitHub, and Vercel then rebuilds.
+#
+# To sign in, choose "Sign In Using Access Token" and paste a GitHub fine-grained
+# token that can access only this repo, with "Contents: Read and write" permission.
+#
+# While `npm run dev` is running you can skip GitHub: open
+# http://localhost:3000/admin in Chrome or Edge and choose
+# "Work with Local Repository".
+
+backend:
+  name: github
+  repo: MKazmTECHNI/mkazm.net
+  branch: main
+
+media_folder: public/images
+public_folder: /images
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: quotes
+    label: Quotes
+    label_singular: Quote
+    file: content/quotes.json
+    identifier_field: text
+    sortable_fields: [text, author, source]
+    fields:
+      - name: text
+        label: Quote
+        widget: text
+        hint: Without quotation marks.
+      - name: author
+        label: Who said it
+        required: false
+      - name: source
+        label: Where it's from
+        required: false
+        hint: Book, film, song...
