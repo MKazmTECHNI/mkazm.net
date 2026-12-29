@@ -10,7 +10,7 @@ const mincho = Shippori_Mincho_B1({
 });
 
 export const metadata = {
-  title: "mkazm",
+  title: { default: "mkazm", template: "%s | mkazm" },
   description:
     "Student and self-taught dev. Physics, compsci, literature, philosophy, and a lot of quotes.",
 };
@@ -24,7 +24,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={mincho.variable}>
+    <html lang="en" className={mincho.variable} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

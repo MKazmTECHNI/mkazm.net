@@ -27,7 +27,7 @@ collections:
     label_singular: Quote
     file: content/quotes.json
     identifier_field: text
-    sortable_fields: [text, author, source]
+    sortable_fields: [text, author, source, rating]
     fields:
       - name: text
         label: Quote
@@ -40,3 +40,15 @@ collections:
         label: Where it's from
         required: false
         hint: Book, film, song...
+      - name: rating
+        label: My rating
+        widget: number
+        min: 1
+        max: 10
+        required: false
+        hint: From 1 to 10. Higher ones come first and in bigger letters. Leave it empty if you can't decide.
+      - name: thoughts
+        label: My thoughts
+        widget: text
+        required: false
+        hint: Shows as a note under the quote on the quotes page.

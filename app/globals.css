@@ -10,7 +10,10 @@
   --river: #1d4a66;
   --deep: #123248;
   --foam: #e6edeb;
-  --mist: #a9c3cd;
+  --wood: color-mix(in oklab, var(--bridge), var(--ink) 45%);
+  --paper: #f3e6c4;
+  --sail: #e6edeb;
+  --seal: #a5352c;
 
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --arch: clamp(1rem, 3vw, 2.5rem);
@@ -28,6 +31,8 @@
     --shallow: #1f3f52;
     --river: #12303f;
     --deep: #0a1c27;
+    --paper: #eccf8d;
+    --sail: #b4c4c9;
   }
 }
 
@@ -91,13 +96,15 @@ a {
 }
 
 /* The title slip of a print: letters stacked top to bottom. */
-.top h1 {
+.slip {
   writing-mode: vertical-rl;
   text-orientation: upright;
   padding: 1.5rem 0.5rem 1rem;
   font-size: 1.75rem;
+  font-weight: inherit;
   line-height: 1.2;
   letter-spacing: -0.12em;
+  text-decoration: none;
   color: var(--ink);
   background: var(--bridge);
 }
@@ -109,15 +116,19 @@ a {
 
 .top nav {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 1.5rem;
   margin-left: auto;
 }
 
 .top nav a {
+  white-space: nowrap;
   text-decoration: none;
 }
 
-.top nav a:hover {
+.top nav a:hover,
+.top nav a[aria-current] {
   text-decoration: underline;
 }
 
@@ -200,7 +211,7 @@ a {
   padding: calc(var(--arch) + 1rem) calc(var(--gutter) + 3vw) 1.75rem;
   color: var(--ink);
   background: var(--bridge);
-  border-bottom: 6px solid color-mix(in oklab, var(--bridge), var(--ink) 45%);
+  border-bottom: 6px solid var(--wood);
   border-radius: 50% 50% 0 0 / var(--arch) var(--arch) 0 0;
 }
 
@@ -284,11 +295,15 @@ a {
 /* ---------- River ---------- */
 
 .river {
+  /* One step of the grid the boats are drawn on. Phones see the first 390 steps
+     of the big boat, and the rest runs off the right edge. */
+  --u: min(100vw / 390, 1.7px);
+
   position: relative;
-  display: grid;
-  gap: clamp(4rem, 10vw, 7rem);
-  padding: calc(var(--piles) + clamp(2.5rem, 6vw, 5rem)) var(--gutter) 6rem;
-  background: linear-gradient(in oklab, var(--shallow), var(--river) 9rem, var(--deep) 60rem);
+  isolation: isolate;
+  overflow: clip;
+  padding: calc(var(--piles) + 4.5rem) var(--gutter) 5rem;
+  background: linear-gradient(in oklab, var(--shallow), var(--river) 9rem, var(--deep) 75rem);
 }
 
 /* The bridge's piles, fading into the water */
@@ -305,74 +320,405 @@ a {
   mask: linear-gradient(#000 25%, transparent);
 }
 
-h2 {
-  margin-bottom: 1.25rem;
-  font-size: 1.25rem;
-  color: var(--bridge);
+.river section {
+  scroll-margin-top: 3rem;
 }
 
-.about {
+/* Rain hitting the water: two rings that spread and fade */
+.ripples {
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--piles) * 2) 0 0;
+}
+
+.ripples i,
+.ripples i::before {
+  position: absolute;
+  border: 2px solid var(--foam);
+  border-radius: 50%;
+}
+
+.ripples i {
+  width: 11rem;
+  height: 3rem;
+  translate: -50% -50%;
+  opacity: 0;
+  animation: ripple 7s ease-out infinite;
+}
+
+.ripples i::before {
+  content: "";
+  inset: 0.6rem 2.2rem;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.55;
+  }
+  60%,
+  to {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* ---------- About: the boat ---------- */
+
+.boat {
+  position: relative;
+  width: calc(440 * var(--u));
+  height: calc(360 * var(--u));
+  margin-left: calc(100vw - var(--gutter) - 390 * var(--u));
+  transform-origin: 75% 85%;
+  animation: bob 5s ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-2px) rotate(-0.35deg);
+  }
+  to {
+    transform: translateY(3px) rotate(0.45deg);
+  }
+}
+
+.boat > * {
+  position: absolute;
+}
+
+.boat svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.boat img {
+  left: calc(194 * var(--u));
+  top: calc(42 * var(--u));
+  width: calc(246 * var(--u));
+  height: calc(204 * var(--u));
+  object-fit: cover;
+  object-position: 0 12%;
+}
+
+.boat ul {
+  left: calc(65 * var(--u));
+  top: calc(42 * var(--u));
+  width: calc(127 * var(--u));
+  height: calc(204 * var(--u));
   display: flex;
-  gap: clamp(1.5rem, 5vw, 4rem);
-  align-items: flex-start;
+  gap: calc(2.5 * var(--u));
+  padding: calc(2 * var(--u));
+  list-style: none;
+  background: var(--ink);
 }
 
-.about img {
+.boat li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  padding-top: calc(9 * var(--u));
+  writing-mode: vertical-rl;
+  font-size: calc(16.5 * var(--u));
+  line-height: 1;
+  color: #16212c;
+  background:
+    repeating-linear-gradient(transparent 0 calc(24 * var(--u)), rgb(22 33 44 / 0.13) 0 calc(25 * var(--u))),
+    var(--paper);
+}
+
+.boat .slip {
+  left: calc(37 * var(--u));
+  top: calc(43 * var(--u));
+  padding: calc(10 * var(--u)) calc(3 * var(--u)) calc(7 * var(--u));
+  font-size: calc(19 * var(--u));
+}
+
+.boat a {
+  left: calc(94 * var(--u));
+  top: calc(255 * var(--u));
+  font-size: calc(17 * var(--u));
+}
+
+.wood {
+  fill: var(--wood);
+}
+
+.shade {
+  fill: color-mix(in oklab, var(--wood), var(--ink) 50%);
+}
+
+.dark {
+  fill: var(--ink);
+}
+
+.rail,
+.board,
+.rafters,
+.rope,
+.seams,
+.reflection {
+  fill: none;
+}
+
+.rail {
+  stroke: var(--bridge);
+  stroke-width: 3;
+}
+
+.board {
+  stroke: color-mix(in oklab, var(--ink), var(--foam) 22%);
+}
+
+.rafters {
+  stroke: var(--bridge);
+  stroke-width: 5;
+  stroke-dasharray: 5 13;
+}
+
+.reflection {
+  stroke: color-mix(in oklab, var(--wood), var(--river) 55%);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The words float on the water, so rings disappear underneath them. */
+.motto,
+.motto + p {
+  --water: color-mix(in oklab, var(--river), var(--deep) 40%);
+
+  text-shadow: 0 0 0.25em var(--water), 0 0 0.25em var(--water), 0 0 0.25em var(--water);
+}
+
+.motto {
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.motto + p {
+  max-width: 25em;
+  margin-top: 1.25rem;
+  font-size: 1.35rem;
+}
+
+/* ---------- Projects: the sails ---------- */
+
+.projects {
+  display: flex;
+  gap: calc(16 * var(--u));
+  margin-top: 6rem;
+}
+
+/* A banner on a pole that stands in the water */
+.projects .slip {
+  position: relative;
+  align-self: flex-start;
+  padding: calc(10 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u));
+  font-size: calc(20 * var(--u));
+}
+
+.projects::before {
+  content: "";
   flex: none;
-  width: clamp(7rem, 22vw, 15rem);
-  height: auto;
+  width: calc(4 * var(--u));
+  margin: calc(-8 * var(--u)) calc(-16 * var(--u)) calc(14 * var(--u)) 0;
+  background: var(--wood);
 }
 
-.about p {
-  max-width: 34em;
-  margin-bottom: 1em;
-  font-size: 1.3rem;
-}
-
-.projects,
-.quotes {
+.sails {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(12 * var(--u));
   padding: 0;
   list-style: none;
 }
 
-.projects li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 1.5rem;
+.sail {
+  --s: calc(var(--u) * var(--size, 1));
+
+  width: calc(98 * var(--s));
+  animation: bob 4.5s ease-in-out infinite alternate;
 }
 
-.projects a {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1.3;
+/* The further away, the smaller and the higher up */
+.sails li:nth-child(3n + 2) {
+  --size: 0.92;
+
+  margin-bottom: calc(26 * var(--u));
+}
+
+.sails li:nth-child(3n) {
+  --size: 0.84;
+
+  margin-bottom: calc(52 * var(--u));
+}
+
+.sails li:nth-child(even) .sail {
+  animation-delay: -2s;
+}
+
+.sail a {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  min-height: calc(190 * var(--s));
+  max-height: calc(260 * var(--s));
+  padding: calc(16 * var(--s)) calc(18 * var(--s)) calc(22 * var(--s)) 0;
+  writing-mode: vertical-rl;
+  color: #16212c;
   text-decoration: none;
 }
 
-.projects a:hover {
-  text-decoration: underline;
+.sail a svg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.projects span,
-.quotes cite {
-  font-style: normal;
-  color: var(--mist);
+.sail strong {
+  display: block;
+  font-size: calc(34 * var(--s));
+  line-height: 1.1;
 }
 
-.quotes {
-  columns: 20rem;
-  column-gap: clamp(2rem, 5vw, 4rem);
+.sail span {
+  display: block;
+  max-height: calc(198 * var(--s));
+  font-size: calc(15 * var(--s));
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
-.quotes li {
-  break-inside: avoid;
-  margin-bottom: 2.25rem;
+.sail > svg {
+  display: block;
+  width: 116%;
+  margin: calc(-6 * var(--s)) -8% 0;
 }
 
-.quotes blockquote {
-  margin-bottom: 0.2rem;
-  font-size: 1.35rem;
-  line-height: 1.35;
-  white-space: pre-line;
+.sail a:hover .cloth {
+  fill: var(--paper);
+}
+
+.cloth {
+  fill: var(--sail);
+}
+
+.seams {
+  stroke: rgb(22 33 44 / 0.2);
+  vector-effect: non-scaling-stroke;
+}
+
+.yard {
+  fill: none;
+  stroke: var(--wood);
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rope {
+  stroke: var(--foam);
+}
+
+/* ---------- Wood ---------- */
+
+/* A board with some grain in it, for the pier and the quotes page */
+.plank {
+  --tint: 0%;
+  --knot: 22%;
+
+  color: var(--ink);
+  background:
+    repeating-radial-gradient(
+      ellipse 150% 9rem at var(--knot) 55%,
+      transparent 0 8%,
+      rgb(22 33 44 / 0.07) 8.2% 9%,
+      transparent 9.2% 10%
+    ),
+    color-mix(in oklab, var(--bridge), var(--ink) var(--tint));
+}
+
+.pier {
+  --knot: 70%;
+
+  display: block;
+  padding: 1.5rem var(--gutter) 3rem;
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  border-top: 6px solid var(--wood);
+}
+
+/* ---------- Bigger screens ---------- */
+
+@media (min-width: 60rem) {
+  .about {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+
+  .boat {
+    flex: none;
+    margin: 0 calc(-1 * var(--gutter) - 50 * var(--u)) 0 0;
+  }
+
+  .projects {
+    margin-top: 4rem;
+  }
+
+  .sails {
+    flex: 1;
+    justify-content: space-evenly;
+  }
+}
+
+/* ---------- Boats glide in as you scroll, where browsers can do that ---------- */
+
+@supports (animation-timeline: view()) {
+  .boat,
+  .sail {
+    animation:
+      bob 5s ease-in-out infinite alternate,
+      glide linear both;
+    animation-timeline: auto, view();
+    /* Done once the boat is fully on screen, so it never stops half-way. */
+    animation-range:
+      normal,
+      entry 0% entry 120%;
+  }
+
+  .sails li:nth-child(3n + 2) {
+    --from: 28vw;
+  }
+
+  .sails li:nth-child(3n) {
+    --from: 40vw;
+  }
+
+  @keyframes glide {
+    from {
+      translate: var(--from, 16vw);
+    }
+  }
+
+  .boat {
+    --from: 45vw;
+  }
 }
 
 /* ---------- Smaller screens and preferences ---------- */
@@ -395,7 +741,7 @@ h2 {
     justify-items: end;
   }
 
-  .top h1 {
+  .top .slip {
     grid-row: 1 / 3;
   }
 
@@ -408,15 +754,9 @@ h2 {
     padding-top: 0;
   }
 
-  .bridge,
-  .about,
-  .projects li {
+  .bridge {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .projects li {
-    margin-bottom: 1rem;
   }
 
   .next {
@@ -430,14 +770,27 @@ h2 {
   }
 }
 
+@media (max-width: 23rem) {
+  .top nav {
+    column-gap: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .line,
+  .boat,
+  .sail,
+  .ripples i,
   .bridge blockquote span {
     animation: none;
+  }
+
+  .ripples i {
+    opacity: 0.2;
   }
 
   .line {

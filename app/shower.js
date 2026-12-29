@@ -22,10 +22,6 @@ const GOLDEN = 0.618034;
 const ROOT_3 = 0.732051;
 const spread = (i, step) => (0.5 + i * step) % 1;
 
-// Japanese characters are about twice as wide as Latin ones.
-const width = (text) =>
-  text.length + (text.match(/[\u2e80-\uffef]/g)?.length ?? 0);
-
 function Line({ index, quotes, onCatch }) {
   const [{ count, quote }, setFall] = useState({
     count: 0,
@@ -34,7 +30,7 @@ function Line({ index, quotes, onCatch }) {
 
   // Far lines are smaller, paler and slower than near ones.
   const depth = index % 3;
-  const seconds = (100 + width(quote.text)) / (3.4 + depth * 1.3);
+  const seconds = (100 + quote.width) / (3.4 + depth * 1.3);
   const start = spread(index, ROOT_3);
 
   function plunge(event) {
@@ -71,7 +67,7 @@ function Line({ index, quotes, onCatch }) {
 
 function Caught({ quote }) {
   // Long quotes get smaller type so the bridge never swallows the sky.
-  const fit = Math.min(1, Math.sqrt(52 / width(quote.text)));
+  const fit = Math.min(1, Math.sqrt(52 / quote.width));
 
   // Words and the spaces between them. Words land one after another, but the
   // whole quote is down within half a second however long it is.
@@ -96,6 +92,17 @@ function Caught({ quote }) {
   );
 }
 
+// Decoration: the same quotes are plain text on the quotes page.
+export function Rain({ quotes, onCatch }) {
+  return (
+    <div className="rain" aria-hidden="true">
+      {Array.from({ length: quotes.length && LINES }, (_, index) => (
+        <Line key={index} index={index} quotes={quotes} onCatch={onCatch} />
+      ))}
+    </div>
+  );
+}
+
 export default function Shower({ quotes }) {
   const [caught, setCaught] = useState(null);
 
@@ -106,12 +113,7 @@ export default function Shower({ quotes }) {
 
   return (
     <>
-      {/* Decoration: the same quotes are listed as plain text further down. */}
-      <div className="rain" aria-hidden="true">
-        {Array.from({ length: LINES }, (_, index) => (
-          <Line key={index} index={index} quotes={quotes} onCatch={setCaught} />
-        ))}
-      </div>
+      <Rain quotes={quotes} onCatch={setCaught} />
 
       <div className="bridge">
         <div aria-live="polite">

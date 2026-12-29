@@ -1,0 +1,133 @@
+/* The quotes page: the bridge again, but you walk along its deck. Every quote is
+   a board. */
+
+.sky.low {
+  min-height: 78svh;
+}
+
+.low .bridge {
+  border-bottom: 0;
+}
+
+.low h1 {
+  font-size: var(--type);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+}
+
+.low .bridge p {
+  max-width: 28em;
+  margin-top: 0.75rem;
+}
+
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px 0 0;
+  list-style: none;
+  background: var(--wood);
+}
+
+/* The better the rating, the bigger the letters, as long as the longest word fits
+   next to the seal. A letter is at most about 0.6em wide. The longer the quote,
+   the longer the board, and boards stretch to fill their row. */
+.deck li {
+  --around: calc(2 * var(--gutter) + 4rem);
+  --type: min(
+    1.15rem + var(--rating, 5) * var(--step, 0.125rem),
+    (100vw - var(--around)) / (var(--longest) * 0.6)
+  );
+
+  position: relative;
+  scroll-margin-top: 25svh;
+  flex: 1 1 calc(var(--width) * 0.26 * var(--type) + var(--around));
+  min-width: min(
+    100%,
+    max(var(--least, 0rem), max(7, var(--longest) * 0.6) * var(--type) + var(--around))
+  );
+  padding: 1.6rem var(--gutter) 1.8rem;
+}
+
+.deck li:has(.note) {
+  --least: 30rem;
+}
+
+.deck li:nth-child(3n + 2) {
+  --tint: 4%;
+  --knot: 78%;
+}
+
+.deck li:nth-child(5n + 3) {
+  --tint: 7%;
+  --knot: 46%;
+}
+
+.deck li:nth-child(7n + 4) {
+  --knot: 104%;
+}
+
+.deck li:target {
+  background-color: color-mix(in oklab, var(--bridge), var(--foam) 45%);
+}
+
+.deck blockquote {
+  max-width: 22em;
+  font-size: var(--type);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  white-space: pre-line;
+}
+
+.deck cite {
+  display: block;
+  margin-top: 0.5rem;
+  font-style: normal;
+}
+
+/* A red seal, with the rating cut out of it as a fraction */
+.stamp {
+  float: right;
+  display: grid;
+  justify-items: center;
+  width: 3.2rem;
+  margin: 0 0 0.75rem 0.9rem;
+  padding: 0.35rem 0 0.4rem;
+  font-size: 1.9rem;
+  line-height: 1.05;
+  color: var(--paper);
+  background: var(--seal);
+  border-radius: 14% 9% 12% 8% / 9% 12% 7% 11%;
+  rotate: 3deg;
+}
+
+.stamp span:last-child {
+  width: 1.7rem;
+  font-size: 1.2rem;
+  text-align: center;
+  border-top: 2px solid;
+}
+
+/* Read out as "8/10" */
+.stamp .of {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* What I think: a slip of paper pasted on the board */
+.note {
+  clear: both;
+  max-width: 34em;
+  margin-top: 1.1rem;
+  padding: 0.9rem 1.1rem 1rem;
+  color: #16212c;
+  background: var(--paper);
+  white-space: pre-line;
+  rotate: -0.5deg;
+}
+
+@media (min-width: 60rem) {
+  .deck li {
+    --step: 0.2rem;
+  }
+}
