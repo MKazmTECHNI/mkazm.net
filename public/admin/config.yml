@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 #
-# The quote editor at /admin. It has no server: it runs in your browser and
-# saves by committing content/quotes.json to GitHub, and Vercel then rebuilds.
+# The editor at /admin. It has no server: it runs in your browser and saves by
+# committing the files in content/ to GitHub, and Vercel then rebuilds the site.
 #
 # To sign in, choose "Sign In Using Access Token" and paste a GitHub fine-grained
 # token that can access only this repo, with "Contents: Read and write" permission.
@@ -46,9 +46,42 @@ collections:
         min: 1
         max: 10
         required: false
-        hint: From 1 to 10. Higher ones come first and in bigger letters. Leave it empty if you can't decide.
+        hint: From 1 to 10. Higher ones come first. Leave it empty if you can't decide.
       - name: thoughts
         label: My thoughts
         widget: text
         required: false
-        hint: Shows as a note under the quote on the quotes page.
+        hint: Shows under the quote.
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    file: content/projects.json
+    identifier_field: name
+    fields:
+      - name: name
+        label: Name
+      - name: about
+        label: What it is
+        hint: One short sentence.
+      - name: link
+        label: Address
+        required: false
+        pattern: ["^https?://", "Start with https://"]
+        hint: The whole one, with https://. Without it there's no Open button.
+      - name: closed
+        label: Instead of the button
+        required: false
+        hint: Shows when there's no address, like "Not open yet".
+      - name: shape
+        label: What the dots turn into
+        widget: select
+        required: false
+        options:
+          - { label: Chess knight, value: knight }
+          - { label: Planets, value: planets }
+          - { label: Heart, value: heart }
+          - { label: Note, value: note }
+          - { label: Sound waves, value: voice }
+          - { label: Coin that says iou, value: coin }
+        hint: Leave it empty and they write the name.

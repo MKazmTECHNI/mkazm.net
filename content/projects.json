@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Chess, but",
+    "about": "Five chess games, each with one rule changed.",
+    "link": "https://chess.mkazm.net",
+    "shape": "knight"
+  },
+  {
+    "name": "Physics sandbox",
+    "about": "A solar system, a jar of gas and things to throw.",
+    "closed": "Not open yet",
+    "shape": "planets"
+  },
+  {
+    "name": "technigram",
+    "about": "A social network for my school.",
+    "link": "https://technigram.mkazm.net",
+    "shape": "heart"
+  },
+  {
+    "name": "Notewall",
+    "about": "A notes app where every note is a Markdown file.",
+    "link": "https://notewall.mkazm.net",
+    "shape": "note"
+  },
+  {
+    "name": "AMI",
+    "about": "An assistant that remembers things for me.",
+    "closed": "Just for me",
+    "shape": "voice"
+  },
+  {
+    "name": "iou",
+    "about": "Keeps track of who owes what.",
+    "closed": "Out of order",
+    "shape": "coin"
+  }
+]

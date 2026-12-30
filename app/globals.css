@@ -1,799 +1,694 @@
-/* Colours from Hiroshige's "Sudden Shower over Shin-Ohashi Bridge" (1857). */
 :root {
-  color-scheme: light dark;
-  --ink: #16212c;
-  --cloud: #18232e;
-  --sky: #c3cfd1;
-  --rain: var(--ink);
-  --bridge: #dba645;
-  --shallow: #7f9fac;
-  --river: #1d4a66;
-  --deep: #123248;
-  --foam: #e6edeb;
-  --wood: color-mix(in oklab, var(--bridge), var(--ink) 45%);
-  --paper: #f3e6c4;
-  --sail: #e6edeb;
-  --seal: #a5352c;
-
-  --gutter: clamp(1.25rem, 5vw, 5rem);
-  --arch: clamp(1rem, 3vw, 2.5rem);
-  --piles: 4.5rem;
-}
-
-/* The same shower at night. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #0d151c;
-    --cloud: #070d13;
-    --sky: #22323e;
-    --rain: #c4d5dc;
-    --bridge: #c8933a;
-    --shallow: #1f3f52;
-    --river: #12303f;
-    --deep: #0a1c27;
-    --paper: #eccf8d;
-    --sail: #b4c4c9;
-  }
+  --night: #06060a;
+  --white: #f4f4f6;
+  --soft: #d5d5dc;
+  --grey: #a2a2ae;
+  --red: #ff2f20;
+  --green: #26e268;
+  --blue: #4b60ff;
 }
 
 * {
   box-sizing: border-box;
-  margin: 0;
 }
 
 html {
-  scroll-behavior: smooth;
-  background: var(--deep);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  font-family: var(--mincho), "Hiragino Mincho ProN", "Yu Mincho", serif;
-  font-size: 1.125rem;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
-  color: var(--foam);
+  margin: 0;
+  overscroll-behavior: none;
+  background: var(--night);
 }
 
-a {
-  color: inherit;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+/* lower than this it doesn't all fit, and the page may scroll */
+@media (min-height: 420px), (min-width: 560px) and (min-height: 300px) {
+  body {
+    overflow: hidden;
+  }
 }
 
-:focus-visible {
-  outline: 3px solid var(--bridge);
-  outline-offset: 4px;
-}
-
-/* ---------- Sky ---------- */
-
-.sky {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100svh - var(--piles));
+/* What the dots write is still there as text, for screen readers and search
+   engines. Without dots it shows. */
+.unseen,
+.frame:not(.plain) .drawn {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
   overflow: hidden;
-  background: var(--sky);
+  clip-path: inset(50%);
 }
 
-/* The raincloud. It hangs in front of the rain, so lines emerge from it. */
-.top {
+/* ---------- the frame ---------- */
+
+.frame {
+  --pad: 16px;
+  --top: 46px;
+  --skyline: clamp(70px, 13.5vh, 124px);
   position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: 1.25rem;
-  min-height: clamp(13.5rem, 32svh, 17rem);
-  padding: 0 var(--gutter);
-  color: var(--foam);
-  background: linear-gradient(in oklab, var(--cloud) 4.5rem, transparent);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 420px;
+  display: grid;
+  grid-template:
+    "top" calc(var(--top) + env(safe-area-inset-top))
+    "stage" minmax(150px, 1fr)
+    "text" fit-content(56%)
+    "skyline" var(--skyline)
+    "menu" auto
+    / minmax(0, 1fr);
+  overflow: hidden;
+  color: var(--white);
+  font: 19px / 1.38 var(--signika), system-ui, sans-serif;
+}
+
+.frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pinch-zoom;
+}
+
+/* The dots react to the pointer everywhere, so only what one can press or read
+   on its own gets in the way. */
+.frame > :not(canvas) {
+  position: relative;
+  min-width: 0;
   pointer-events: none;
 }
 
-.top a {
+.frame a {
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.frame :focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+.frame > header {
+  grid-area: top;
+  padding: env(safe-area-inset-top) var(--pad) 0;
+}
+
+.name {
+  height: var(--top);
+  display: inline-grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+/* there the dots already write it */
+.frame:not(.plain)[data-section="home"] .name {
+  visibility: hidden;
+}
+
+.stage {
+  grid-area: stage;
+}
+
+.skyline {
+  grid-area: skyline;
+}
+
+.text {
+  grid-area: text;
+  padding: 6px var(--pad) 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.text p {
+  margin: 0;
+  max-width: 25em;
+  text-wrap: pretty;
+}
+
+.appear {
+  animation: appear 0.5s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.button {
+  min-height: 46px;
+  padding: 0 20px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-weight: 600;
+  background: var(--white);
+}
+
+.frame .button {
+  color: var(--night);
+}
+
+/* ---------- the menu ---------- */
+
+.frame > nav {
+  grid-area: menu;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #000;
+}
+
+.frame nav a {
+  position: relative;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--grey);
+}
+
+.frame nav a[aria-current] {
+  color: var(--white);
+}
+
+.frame nav a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow:
+    -8px 0 var(--red),
+    8px 0 var(--blue);
+  opacity: 0;
+}
+
+.frame nav a[aria-current]::after {
+  opacity: 1;
+}
+
+/* ---------- work ---------- */
+
+.projects {
+  margin: 0 0 4px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 14px;
+  list-style: none;
+}
+
+.projects a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.frame .projects a {
+  color: #8e8e9a;
+}
+
+.frame .projects a[aria-current] {
+  color: var(--white);
+}
+
+/* The words change, but the list above them shouldn't jump. */
+.row {
+  min-height: 53px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.row p {
+  color: var(--soft);
+}
+
+.row .closed {
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 600;
+  color: var(--grey);
+}
+
+/* ---------- me ---------- */
+
+.me .quiet {
+  margin: 6px 0 12px;
+  color: var(--grey);
+}
+
+/* ---------- quotes ---------- */
+
+.credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  align-items: center;
+  color: var(--soft);
+}
+
+.rating {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.rating i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #33333f;
+}
+
+.rating .lit {
+  background: var(--red);
+}
+
+.rating .lit:nth-child(3n + 2) {
+  background: var(--green);
+}
+
+.rating .lit:nth-child(3n) {
+  background: var(--blue);
+}
+
+.frame .thoughts {
+  margin-top: 6px;
+  max-width: 34em;
+  white-space: pre-line;
   pointer-events: auto;
 }
 
-/* The title slip of a print: letters stacked top to bottom. */
-.slip {
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  padding: 1.5rem 0.5rem 1rem;
-  font-size: 1.75rem;
-  font-weight: inherit;
-  line-height: 1.2;
-  letter-spacing: -0.12em;
-  text-decoration: none;
-  color: var(--ink);
-  background: var(--bridge);
+/* the quote and the buttons should still have their place */
+.frame .long {
+  max-height: 30vh;
+  padding-bottom: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
 }
 
-.top p,
-.top nav {
-  padding-top: 1.35rem;
-}
-
-.top nav {
+.buttons {
+  margin-top: 10px;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0 1.5rem;
-  margin-left: auto;
-}
-
-.top nav a {
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.top nav a:hover,
-.top nav a[aria-current] {
-  text-decoration: underline;
-}
-
-/* ---------- Rain ---------- */
-
-.rain {
-  position: absolute;
-  inset: -12% -14%;
-  rotate: 8deg;
-  container-type: size;
-  font-size: 1rem;
-}
-
-.line {
-  position: absolute;
-  top: 0;
-  translate: -50%;
-  padding: 0 0.7em;
-  writing-mode: vertical-rl;
-  text-orientation: sideways;
-  white-space: nowrap;
-  line-height: 1.1;
-  color: var(--rain);
-  cursor: pointer;
-  user-select: none;
-  animation: fall linear both;
-}
-
-/* Japanese is written top to bottom, so its characters stay upright. */
-.line:lang(ja) {
-  text-orientation: mixed;
-}
-
-.line[data-depth="0"] {
-  font-size: 0.875em;
-  opacity: 0.45;
-}
-
-.line[data-depth="1"] {
-  font-size: 1.0625em;
-  opacity: 0.7;
-}
-
-.line[data-depth="2"] {
-  font-size: 1.3em;
-  opacity: 0.95;
-}
-
-.line span {
-  margin-inline-start: 1em;
-  opacity: 0.6;
-}
-
-.line:hover {
-  opacity: 1;
-  animation-play-state: paused;
-}
-
-@keyframes fall {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(100cqh);
-  }
-}
-
-/* ---------- Bridge ---------- */
-
-.bridge {
-  --type: clamp(2.3rem, min(5vw, 9svh), 4.5rem);
-
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem 3rem;
-  margin: auto -3vw 0;
-  padding: calc(var(--arch) + 1rem) calc(var(--gutter) + 3vw) 1.75rem;
-  color: var(--ink);
-  background: var(--bridge);
-  border-bottom: 6px solid var(--wood);
-  border-radius: 50% 50% 0 0 / var(--arch) var(--arch) 0 0;
-}
-
-/* Railing */
-.bridge::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -2.5rem 0 50%;
-  border-top: 5px solid var(--bridge);
-  border-radius: inherit;
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 calc(5.5rem - 5px),
-    var(--bridge) 0 5.5rem
-  );
-}
-
-/* Room for a two-line quote, so the bridge doesn't jump when one lands. */
-.bridge [aria-live] {
-  display: flex;
-  align-items: flex-end;
-  min-height: calc(var(--type) * 2.24 + 2.6rem);
-}
-
-.bridge blockquote {
-  max-width: 36em;
-  font-size: max(1.5rem, calc(var(--fit) * var(--type)));
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  white-space: pre-line;
-  text-wrap: balance;
-}
-
-.bridge blockquote span {
-  display: inline-block;
-  max-width: 100%;
-  animation: land 0.45s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
-}
-
-@keyframes land {
-  from {
-    opacity: 0;
-    transform: translateY(-0.9em);
-  }
-}
-
-.bridge figcaption {
-  margin-top: 0.75rem;
-  min-height: 1.6em;
-}
-
-.next {
-  flex: none;
-  text-align: right;
-}
-
-.next p {
-  margin-top: 0.4rem;
-  font-size: 0.95rem;
-}
-
-.bridge button {
-  padding: 0.5rem 1.1rem 0.6rem;
-  font: inherit;
-  color: var(--bridge);
-  background: var(--ink);
-  border: 0;
-  cursor: pointer;
-}
-
-.bridge button:hover {
-  background: var(--river);
-  color: var(--foam);
-}
-
-.bridge button:focus-visible {
-  outline-color: var(--ink);
-}
-
-/* ---------- River ---------- */
-
-.river {
-  /* One step of the grid the boats are drawn on. Phones see the first 390 steps
-     of the big boat, and the rest runs off the right edge. */
-  --u: min(100vw / 390, 1.7px);
-
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding: calc(var(--piles) + 4.5rem) var(--gutter) 5rem;
-  background: linear-gradient(in oklab, var(--shallow), var(--river) 9rem, var(--deep) 75rem);
-}
-
-/* The bridge's piles, fading into the water */
-.river::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--piles) * 1.6);
-  background: repeating-linear-gradient(
-    90deg,
-    transparent 0 calc(11rem - 14px),
-    var(--ink) 0 11rem
-  );
-  mask: linear-gradient(#000 25%, transparent);
-}
-
-.river section {
-  scroll-margin-top: 3rem;
-}
-
-/* Rain hitting the water: two rings that spread and fade */
-.ripples {
-  position: absolute;
-  z-index: -1;
-  inset: calc(var(--piles) * 2) 0 0;
-}
-
-.ripples i,
-.ripples i::before {
-  position: absolute;
-  border: 2px solid var(--foam);
-  border-radius: 50%;
-}
-
-.ripples i {
-  width: 11rem;
-  height: 3rem;
-  translate: -50% -50%;
-  opacity: 0;
-  animation: ripple 7s ease-out infinite;
-}
-
-.ripples i::before {
-  content: "";
-  inset: 0.6rem 2.2rem;
-}
-
-@keyframes ripple {
-  from {
-    transform: scale(0.25);
-    opacity: 0;
-  }
-  5% {
-    opacity: 0.55;
-  }
-  60%,
-  to {
-    transform: none;
-    opacity: 0;
-  }
-}
-
-/* ---------- About: the boat ---------- */
-
-.boat {
-  position: relative;
-  width: calc(440 * var(--u));
-  height: calc(360 * var(--u));
-  margin-left: calc(100vw - var(--gutter) - 390 * var(--u));
-  transform-origin: 75% 85%;
-  animation: bob 5s ease-in-out infinite alternate;
-}
-
-@keyframes bob {
-  from {
-    transform: translateY(-2px) rotate(-0.35deg);
-  }
-  to {
-    transform: translateY(3px) rotate(0.45deg);
-  }
-}
-
-.boat > * {
-  position: absolute;
-}
-
-.boat svg {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.boat img {
-  left: calc(194 * var(--u));
-  top: calc(42 * var(--u));
-  width: calc(246 * var(--u));
-  height: calc(204 * var(--u));
-  object-fit: cover;
-  object-position: 0 12%;
-}
-
-.boat ul {
-  left: calc(65 * var(--u));
-  top: calc(42 * var(--u));
-  width: calc(127 * var(--u));
-  height: calc(204 * var(--u));
-  display: flex;
-  gap: calc(2.5 * var(--u));
-  padding: calc(2 * var(--u));
-  list-style: none;
-  background: var(--ink);
-}
-
-.boat li {
-  flex: 1;
-  display: flex;
+  gap: 8px;
   align-items: center;
-  gap: calc(9 * var(--u));
-  padding-top: calc(9 * var(--u));
-  writing-mode: vertical-rl;
-  font-size: calc(16.5 * var(--u));
-  line-height: 1;
-  color: #16212c;
-  background:
-    repeating-linear-gradient(transparent 0 calc(24 * var(--u)), rgb(22 33 44 / 0.13) 0 calc(25 * var(--u))),
-    var(--paper);
 }
 
-.boat .slip {
-  left: calc(37 * var(--u));
-  top: calc(43 * var(--u));
-  padding: calc(10 * var(--u)) calc(3 * var(--u)) calc(7 * var(--u));
-  font-size: calc(19 * var(--u));
+.all-link {
+  min-height: 46px;
+  padding: 0 14px;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
 }
 
-.boat a {
-  left: calc(94 * var(--u));
-  top: calc(255 * var(--u));
-  font-size: calc(17 * var(--u));
+.frame .all-link {
+  color: var(--soft);
 }
 
-.wood {
-  fill: var(--wood);
+/* Where the dots only rain, the words get the whole room and may scroll. */
+.frame[data-shape="rain"] {
+  grid-template-rows: calc(var(--top) + env(safe-area-inset-top)) 0 minmax(0, 1fr) var(--skyline) auto;
 }
 
-.shade {
-  fill: color-mix(in oklab, var(--wood), var(--ink) 50%);
+.frame[data-shape="rain"] .text {
+  padding-block: 18px 30px;
+  mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 30px), transparent);
 }
 
-.dark {
-  fill: var(--ink);
+.words {
+  margin: 0;
+  font-size: clamp(23px, 6vw, 38px);
+  font-weight: 600;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  pointer-events: auto;
 }
 
-.rail,
-.board,
-.rafters,
-.rope,
-.seams,
-.reflection {
-  fill: none;
+.words.short {
+  font-size: clamp(36px, 11vw, 84px);
 }
 
-.rail {
-  stroke: var(--bridge);
-  stroke-width: 3;
-}
-
-.board {
-  stroke: color-mix(in oklab, var(--ink), var(--foam) 22%);
-}
-
-.rafters {
-  stroke: var(--bridge);
-  stroke-width: 5;
-  stroke-dasharray: 5 13;
-}
-
-.reflection {
-  stroke: color-mix(in oklab, var(--wood), var(--river) 55%);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-/* The words float on the water, so rings disappear underneath them. */
-.motto,
-.motto + p {
-  --water: color-mix(in oklab, var(--river), var(--deep) 40%);
-
-  text-shadow: 0 0 0.25em var(--water), 0 0 0.25em var(--water), 0 0 0.25em var(--water);
-}
-
-.motto {
-  font-size: clamp(2.3rem, 5vw, 4rem);
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-
-.motto + p {
-  max-width: 25em;
-  margin-top: 1.25rem;
-  font-size: 1.35rem;
-}
-
-/* ---------- Projects: the sails ---------- */
-
-.projects {
+/* A quote in ordinary letters stands where the dots would have written it. */
+.frame[data-shape="rain"] :is(.quote, .quote article) {
+  min-height: 100%;
   display: flex;
-  gap: calc(16 * var(--u));
-  margin-top: 6rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
 }
 
-/* A banner on a pole that stands in the water */
-.projects .slip {
-  position: relative;
-  align-self: flex-start;
-  padding: calc(10 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u));
-  font-size: calc(20 * var(--u));
+.frame[data-shape="rain"] .quote article {
+  flex: 1 0 auto;
+  min-height: 0;
 }
 
-.projects::before {
-  content: "";
-  flex: none;
-  width: calc(4 * var(--u));
-  margin: calc(-8 * var(--u)) calc(-16 * var(--u)) calc(14 * var(--u)) 0;
-  background: var(--wood);
+.quote .words {
+  margin-block: auto;
+  padding-bottom: 18px;
 }
 
-.sails {
-  display: flex;
-  align-items: flex-end;
-  gap: calc(12 * var(--u));
+.all {
+  pointer-events: auto;
+}
+
+.all h1 {
+  margin: 0 0 14px;
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--grey);
+}
+
+.all ol {
+  margin: 0;
   padding: 0;
+  display: grid;
+  gap: 8px;
   list-style: none;
 }
 
-.sail {
-  --s: calc(var(--u) * var(--size, 1));
-
-  width: calc(98 * var(--s));
-  animation: bob 4.5s ease-in-out infinite alternate;
-}
-
-/* The further away, the smaller and the higher up */
-.sails li:nth-child(3n + 2) {
-  --size: 0.92;
-
-  margin-bottom: calc(26 * var(--u));
-}
-
-.sails li:nth-child(3n) {
-  --size: 0.84;
-
-  margin-bottom: calc(52 * var(--u));
-}
-
-.sails li:nth-child(even) .sail {
-  animation-delay: -2s;
-}
-
-.sail a {
-  position: relative;
-  z-index: 0;
+.all a {
   display: block;
-  width: 100%;
-  min-height: calc(190 * var(--s));
-  max-height: calc(260 * var(--s));
-  padding: calc(16 * var(--s)) calc(18 * var(--s)) calc(22 * var(--s)) 0;
-  writing-mode: vertical-rl;
-  color: #16212c;
-  text-decoration: none;
+  padding: 9px 0;
 }
 
-.sail a svg {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.sail strong {
+.all .words {
   display: block;
-  font-size: calc(34 * var(--s));
-  line-height: 1.1;
+  margin: 0;
+  font-size: 22px;
 }
 
-.sail span {
-  display: block;
-  max-height: calc(198 * var(--s));
-  font-size: calc(15 * var(--s));
-  line-height: 1.25;
-  text-wrap: balance;
+.all .credit {
+  color: var(--grey);
 }
 
-.sail > svg {
-  display: block;
-  width: 116%;
-  margin: calc(-6 * var(--s)) -8% 0;
-}
-
-.sail a:hover .cloth {
-  fill: var(--paper);
-}
-
-.cloth {
-  fill: var(--sail);
-}
-
-.seams {
-  stroke: rgb(22 33 44 / 0.2);
-  vector-effect: non-scaling-stroke;
-}
-
-.yard {
-  fill: none;
-  stroke: var(--wood);
-  stroke-width: 5;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.rope {
-  stroke: var(--foam);
-}
-
-/* ---------- Wood ---------- */
-
-/* A board with some grain in it, for the pier and the quotes page */
-.plank {
-  --tint: 0%;
-  --knot: 22%;
-
-  color: var(--ink);
-  background:
-    repeating-radial-gradient(
-      ellipse 150% 9rem at var(--knot) 55%,
-      transparent 0 8%,
-      rgb(22 33 44 / 0.07) 8.2% 9%,
-      transparent 9.2% 10%
-    ),
-    color-mix(in oklab, var(--bridge), var(--ink) var(--tint));
-}
-
-.pier {
-  --knot: 70%;
-
-  display: block;
-  padding: 1.5rem var(--gutter) 3rem;
-  font-size: clamp(2.3rem, 5vw, 4rem);
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  border-top: 6px solid var(--wood);
-}
-
-/* ---------- Bigger screens ---------- */
-
-@media (min-width: 60rem) {
-  .about {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    justify-content: space-between;
-    gap: 3rem;
+@media (hover: hover) {
+  .frame :is(nav, .projects) a:hover,
+  .frame .all-link:hover {
+    color: var(--white);
   }
 
-  .boat {
+  .button:hover {
+    background: #fff;
+  }
+
+  .all a:hover .credit {
+    color: var(--white);
+  }
+}
+
+/* ---------- computers, and phones on their side ---------- */
+
+@media (min-width: 900px), (min-width: 560px) and (max-height: 520px) {
+  .frame {
+    --top: 84px;
+    --skyline: clamp(110px, 19vh, 190px);
+    min-height: 300px;
+    grid-template:
+      "top menu" var(--top)
+      "stage stage" minmax(0, 1fr)
+      "text text" fit-content(45%)
+      "skyline skyline" var(--skyline)
+      / minmax(0, 1fr) auto;
+  }
+
+  .frame[data-shape="rain"] {
+    grid-template-rows: var(--top) 0 minmax(0, 1fr) var(--skyline);
+  }
+
+  .frame:is([data-section="work"], [data-section="me"]) {
+    grid-template:
+      "top menu" var(--top)
+      "text stage" minmax(0, 1fr)
+      "skyline skyline" var(--skyline)
+      / minmax(300px, 0.62fr) minmax(0, 1fr);
+  }
+
+  .frame > header {
+    display: flex;
+    align-items: center;
+  }
+
+  .frame > nav {
+    justify-self: end;
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    padding: 0 calc(var(--pad) - 14px) 0 0;
+    background: none;
+  }
+
+  .frame nav a {
+    padding: 0 14px;
+  }
+
+  .text {
+    max-height: 100%;
+    padding: 0 var(--pad) 18px;
+  }
+
+  .frame:is([data-section="work"], [data-section="me"]) .text {
+    align-self: center;
+    padding: 0 0 0 var(--pad);
+  }
+
+  .frame[data-section="home"] .text p {
+    max-width: none;
+  }
+
+  .row {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 26px;
+  }
+
+  .quote,
+  .quote article {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .quote article {
+    flex: 1;
+  }
+
+  .buttons {
+    order: -1;
+    margin: 0;
     flex: none;
-    margin: 0 calc(-1 * var(--gutter) - 50 * var(--u)) 0 0;
+  }
+
+  .quote .credit {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    max-width: 100%;
+  }
+
+  .quote .credit:not(:last-child) {
+    max-width: 40%;
+  }
+
+  .frame .thoughts {
+    margin: 0;
+  }
+
+  .frame[data-shape="rain"] .buttons {
+    order: 1;
+    margin-top: 14px;
+  }
+
+  .frame[data-shape="rain"] .quote .credit {
+    flex-direction: row;
+    align-items: center;
+    gap: 0 14px;
+    max-width: none;
+  }
+
+  .all ol {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 56px;
+  }
+}
+
+@media (min-width: 900px) {
+  .frame {
+    --pad: 44px;
+    font-size: 22px;
+  }
+
+  .name {
+    font-size: 26px;
+  }
+
+  .frame nav a {
+    font-size: 23px;
+  }
+
+  .stage {
+    margin: 0 20px 10px;
   }
 
   .projects {
-    margin-top: 4rem;
+    grid-template-columns: 1fr;
+    margin-bottom: 18px;
   }
 
-  .sails {
-    flex: 1;
-    justify-content: space-evenly;
-  }
-}
-
-/* ---------- Boats glide in as you scroll, where browsers can do that ---------- */
-
-@supports (animation-timeline: view()) {
-  .boat,
-  .sail {
-    animation:
-      bob 5s ease-in-out infinite alternate,
-      glide linear both;
-    animation-timeline: auto, view();
-    /* Done once the boat is fully on screen, so it never stops half-way. */
-    animation-range:
-      normal,
-      entry 0% entry 120%;
+  .projects a {
+    min-height: 52px;
+    font-size: 34px;
   }
 
-  .sails li:nth-child(3n + 2) {
-    --from: 28vw;
+  .projects.many {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .sails li:nth-child(3n) {
-    --from: 40vw;
+  .projects.many a {
+    min-height: 44px;
+    font-size: 23px;
   }
 
-  @keyframes glide {
-    from {
-      translate: var(--from, 16vw);
-    }
-  }
-
-  .boat {
-    --from: 45vw;
+  .all .words {
+    font-size: 26px;
   }
 }
 
-/* ---------- Smaller screens and preferences ---------- */
+/* there's room for the button to go under its text */
+@media (min-width: 900px) and (min-height: 521px) {
+  .projects + .row {
+    display: block;
+    min-height: 122px;
+  }
 
-@media (max-width: 75rem) {
-  .line:nth-child(n + 35) {
-    display: none;
+  .projects + .row .button {
+    margin-top: 14px;
+  }
+
+  .projects + .row .closed {
+    margin-top: 2px;
+    display: flex;
   }
 }
 
-@media (max-width: 45rem) {
-  .line:nth-child(n + 22) {
-    display: none;
-  }
-
-  .top {
-    display: grid;
-    grid-template: auto 1fr / auto 1fr;
-    gap: 0.35rem 1.25rem;
-    justify-items: end;
-  }
-
-  .top .slip {
-    grid-row: 1 / 3;
-  }
-
-  .top nav {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  .top p {
-    padding-top: 0;
-  }
-
-  .bridge {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .next {
-    text-align: left;
+@media (min-width: 900px) and (max-height: 640px) {
+  .projects a {
+    min-height: 44px;
+    font-size: 26px;
   }
 }
 
-@media (max-width: 30rem) {
-  .rain {
-    font-size: 0.85rem;
+@media (min-width: 560px) and (max-height: 520px) {
+  .frame {
+    --top: 50px;
+    --skyline: clamp(34px, 14vh, 54px);
+    padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+
+  .frame:is([data-section="work"], [data-section="me"]) {
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr);
+  }
+
+  .frame nav a {
+    height: 50px;
+  }
+
+  .frame nav a::after {
+    bottom: 5px;
+  }
+
+  .stage {
+    margin: 0;
+  }
+
+  .text {
+    padding-bottom: 8px;
+  }
+
+  .projects {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 4px;
+  }
+
+  .projects a {
+    min-height: 44px;
+    font-size: 20px;
+  }
+
+  .quote {
+    font-size: 17px;
+    line-height: 1.25;
   }
 }
 
-@media (max-width: 23rem) {
-  .top nav {
-    column-gap: 1rem;
+@media (max-width: 340px) {
+  .projects a {
+    font-size: 19px;
+  }
+
+  .text {
+    font-size: 17px;
   }
 }
+
+/* The dots react to a finger on the text as well, except where there may be more
+   of it than fits: there the finger scrolls. */
+@media (max-height: 600px) {
+  .frame .text {
+    pointer-events: auto;
+  }
+}
+
+/* ---------- without movement, and without dots ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .line,
-  .boat,
-  .sail,
-  .ripples i,
-  .bridge blockquote span {
+  .appear {
     animation: none;
   }
+}
 
-  .ripples i {
-    opacity: 0.2;
-  }
+.plain canvas {
+  display: none;
+}
 
-  .line {
-    transform: translateY(calc(var(--start) * 100cqh - 50%));
+.plain .drawn {
+  margin: 0 0 12px;
+  font-size: min(9vw, 52px);
+  line-height: 1.15;
+}
+
+@media (scripting: none) {
+  .frame:not(.plain) .drawn {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 12px;
+    clip-path: none;
+    font-size: min(9vw, 52px);
+    line-height: 1.15;
   }
 }
